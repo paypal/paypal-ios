@@ -1,27 +1,5 @@
 import Foundation
 
-enum LogLevel: String, Encodable {
-    case debug, error, info, warn
-}
-
-struct LogEvent {
-    let level: LogLevel
-    let event: String
-    let payload: [String: Any]
-    
-    init(_ analyticsEventData: AnalyticsEventData) {
-        self.level = .info
-        self.event = analyticsEventData.eventName
-        self.payload = [
-            "app_id": analyticsEventData.appID
-        ]
-    }
-}
-
-struct TransportData {
-    let events: [LogEvent]
-}
-
 /// This class coordinates networking logic for sending log events.
 class LoggerAPI: AnalyticsEventTracking {
 
