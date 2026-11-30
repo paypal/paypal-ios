@@ -35,6 +35,7 @@ class TrackingEventsAPI: AnalyticsEventTracking {
     // MARK: - Internal Functions
         
     func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
+        
         let restRequest = RESTRequest(
             path: "v1/tracking/events",
             method: .post,
