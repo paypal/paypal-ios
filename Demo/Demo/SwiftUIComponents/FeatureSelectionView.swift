@@ -78,9 +78,8 @@ struct FeatureSelectionView: View {
                         .navigationTitle("PayPal Vaulting")
                         .environment(PayPalVaultViewModel())
                 case .venmo:
-                    VenmoPaymentsView()
+                    VenmoScreen()
                         .navigationTitle("Venmo")
-                        .environment(VenmoViewModel())
                 case .paymentButtons:
                     SwiftUIPaymentButtonDemo()
                 }

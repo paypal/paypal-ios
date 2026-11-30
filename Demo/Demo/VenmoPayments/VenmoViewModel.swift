@@ -3,23 +3,34 @@ import CorePayments
 import VenmoPayments
 import SwiftUI
 
+/// The parts of `VenmoClient` the view model uses, so a fake can stand in for it in tests.
+protocol VenmoCheckoutClient {
+
+    func start(orderID: String) async throws -> VenmoCheckoutResult
+    func handleReturnURL(_ url: URL)
+}
+
+extension VenmoClient: VenmoCheckoutClient {}
+
 @Observable
 @MainActor
 class VenmoViewModel {
     
-    let api = DemoMerchantAPI.shared
+    private let api: any MerchantAPIClient
+    private let returnBaseURL: String
     var orderIntent: Intent = .authorize
     
     var createOrderState: AsyncState<Order> = .idle
     var checkoutState: AsyncState<VenmoCheckoutResult> = .idle
     var completeOrderState: AsyncState<Order> = .idle
 
-    private let venmoClient: VenmoClient
+    private let venmoClient: any VenmoCheckoutClient
 
-    init() {
-        let configManager = CoreConfigManager(domain: "Venmo Payments")
-        let config = configManager.getCoreConfig()
-        venmoClient = VenmoClient(config: config)
+    /// Build through `AppDependencies.makeVenmoViewModel()` rather than calling this directly.
+    init(venmoClient: any VenmoCheckoutClient, api: any MerchantAPIClient, returnBaseURL: String) {
+        self.venmoClient = venmoClient
+        self.api = api
+        self.returnBaseURL = returnBaseURL
     }
     
     // this is used to track changes and drive the scroll-to-bottom animation
@@ -91,7 +102,7 @@ class VenmoViewModel {
     }
 
     private func makeVenmoOrderParams(request: DemoCreateOrderRequest) -> CreateOrderParams {
-        let returnURL: String = DemoSettings.environment.returnBaseURL
+        let returnURL = returnBaseURL
         let experience = VenmoExperienceContext(
             returnUrl: "\(returnURL)/success",
             cancelUrl: "\(returnURL)/cancel",
