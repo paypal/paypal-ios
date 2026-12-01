@@ -6,19 +6,19 @@ class LoggerAPI: AnalyticsEventTracking {
     // MARK: - Private Properties
 
     private let coreConfig: CoreConfig
-    private let networkingClient: NetworkingClient
+    private var http: HTTP
 
     // MARK: - Initializer
     
     convenience init(coreConfig: CoreConfig) {
-        let networkingClient = NetworkingClient(coreConfig: coreConfig)
-        self.init(coreConfig: coreConfig, networkingClient: networkingClient)
+        let http = HTTP(coreConfig: coreConfig)
+        self.init(coreConfig: coreConfig, http: http)
     }
 
     // for testing; this should not be used directly
-    init(coreConfig: CoreConfig, networkingClient: NetworkingClient) {
+    init(coreConfig: CoreConfig, http: HTTP) {
         self.coreConfig = coreConfig
-        self.networkingClient = networkingClient
+        self.http = http
     }
     
     func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
@@ -35,12 +35,13 @@ class LoggerAPI: AnalyticsEventTracking {
         // the JSONSerialization class
         let body = try JSONSerialization.data(withJSONObject: jsonObject)
 
-        let restRequest = RESTDataRequest(
-            path: "TODO: place logger URL",
-            method: .post,
-            queryParameters: nil,
-            body: body
-        )
-        return try await networkingClient.fetch(request: restRequest)
+        let headers: [HTTPHeader: String] = [
+            .accept: "application/json",
+            .contentType : "application/json"
+        ]
+        let url = URL(string: "")!
+        let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
+        
+        return try await http.performRequest(httpRequest)
     }
 }

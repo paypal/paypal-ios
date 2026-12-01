@@ -12,6 +12,7 @@ class TrackingEventsAPI: AnalyticsEventTracking {
 
     var coreConfig: CoreConfig // exposed for testing
     private var networkingClient: NetworkingClient
+    private var logger: LoggerAPI
 
     // MARK: - Initializer
     
@@ -24,25 +25,28 @@ class TrackingEventsAPI: AnalyticsEventTracking {
             bnCode: merchantConfig.bnCode
         )
         self.networkingClient = NetworkingClient(coreConfig: coreConfig)
+        self.logger = LoggerAPI(coreConfig: coreConfig)
     }
     
     /// Exposed for injecting MockNetworkingClient in tests
-    init(coreConfig: CoreConfig, networkingClient: NetworkingClient) {
+    init(coreConfig: CoreConfig, networkingClient: NetworkingClient, logger: LoggerAPI) {
         self.coreConfig = coreConfig
         self.networkingClient = networkingClient
+        self.logger = logger
     }
     
     // MARK: - Internal Functions
         
     func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
+        return try await logger.sendEvent(with: analyticsEventData)
         
-        let restRequest = RESTRequest(
-            path: "v1/tracking/events",
-            method: .post,
-            queryParameters: nil,
-            postParameters: analyticsEventData
-        )
-        
-        return try await networkingClient.fetch(request: restRequest)
+//        let restRequest = RESTRequest(
+//            path: "v1/tracking/events",
+//            method: .post,
+//            queryParameters: nil,
+//            postParameters: analyticsEventData
+//        )
+//        
+//        return try await networkingClient.fetch(request: restRequest)
     }
 }
