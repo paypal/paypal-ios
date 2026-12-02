@@ -1,6 +1,11 @@
 
 # PayPal iOS SDK Release Notes
 
+## unreleased
+
+* PayPalPayments
+  * Fix cancel detection for PayPal checkout and vault app-switch returns when the merchant's cancel URL path does not contain "cancel"; `handleReturnURL(_:)` now matches the returned URL against the configured `cancelAppURL`
+
 ## 3.2.0 (2026-11-02)
 
 * VenmoPayments (New Module)

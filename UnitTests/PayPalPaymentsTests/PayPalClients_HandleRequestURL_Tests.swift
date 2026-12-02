@@ -29,6 +29,14 @@ class PayPalClient_HandleReturnURL_Tests: XCTestCase {
         )
     }
 
+    private func saveCancelURL(_ cancelURL: String) {
+        payPalClient.urlConfig = PayPalURLConfig(
+            returnAppURL: URL(string: "myapp://paypal/return")!,
+            cancelAppURL: URL(string: cancelURL)!,
+            fallbackSchemeURL: nil
+        )
+    }
+
     // MARK: - handleReturnURL tests
 
     func testHandleReturnURL_success_callsAppSwitchCompletionWithResult() {
@@ -54,6 +62,7 @@ class PayPalClient_HandleReturnURL_Tests: XCTestCase {
     func testHandleReturnURL_cancel_mapsToCheckoutCanceledError() {
         var received: Result<PayPalCheckoutResult, CoreSDKError>?
         payPalClient.appSwitchCompletion = { received = $0 }
+        saveCancelURL("https://appSwitchURL/cancel")
 
         let url = URL(string:
             "https://appSwitchURL/cancel?token=ORDER123&PayerID=PAYER456&switch_initiated_time=1757431432185"
@@ -67,6 +76,36 @@ class PayPalClient_HandleReturnURL_Tests: XCTestCase {
             XCTFail("Expected cancellation error")
         }
         XCTAssertNil(payPalClient.appSwitchCompletion)
+    }
+
+    func testHandleReturnURL_cancelURLWithoutCancelInPath_mapsToCheckoutCanceledError() {
+        var received: Result<PayPalCheckoutResult, CoreSDKError>?
+        payPalClient.appSwitchCompletion = { received = $0 }
+        saveCancelURL("myapp://paypal/abort")
+
+        payPalClient.handleReturnURL(URL(string: "myapp://paypal/abort?token=ORDER123")!)
+
+        if case .failure(let error)? = received {
+            XCTAssertTrue(PayPalError.isCheckoutCanceled(error))
+        } else {
+            XCTFail("Expected cancellation error")
+        }
+    }
+
+    func testHandleReturnURL_pathContainsCancelButDoesNotMatchConfig_isNotCanceled() {
+        var received: Result<PayPalCheckoutResult, CoreSDKError>?
+        payPalClient.appSwitchCompletion = { received = $0 }
+        saveCancelURL("myapp://paypal/abort")
+
+        payPalClient.handleReturnURL(
+            URL(string: "myapp://paypal/cancel-success?token=ORDER123&PayerID=PAYER456")!
+        )
+
+        if case .success(let result)? = received {
+            XCTAssertEqual(result.orderID, "ORDER123")
+        } else {
+            XCTFail("Expected success")
+        }
     }
 
     func testHandleReturnURL_successPathMissingPayerID_isMalformedResultError() {
@@ -168,6 +207,7 @@ class PayPalClient_HandleReturnURL_Tests: XCTestCase {
     func testHandleReturnURL_cancel_mapsToVaultCheckoutCanceledError() {
         var received: Result<PayPalVaultResult, CoreSDKError>?
         payPalClient.vaultAppSwitchCompletion = { received = $0 }
+        saveCancelURL("https://appSwitchURL/cancel")
 
         let url = URL(string:
             "https://appSwitchURL/cancel?approval_token_id=345&approval_session_id=12345&PayerID=PAYER456&switch_initiated_time=1757431432185"
