@@ -27,6 +27,8 @@ public class PayPalClient: NSObject {
     var vaultAppSwitchCompletion: ((Result<PayPalVaultResult, CoreSDKError>) -> Void)?
     var urlOpener: URLOpener = UIApplication.shared
 
+    private var payPalSessionURLConfig: PayPalURLConfig?
+
     private let clientConfigAPI: UpdateClientConfigAPI
     private let webAuthenticationSession: WebAuthenticationSession
     private let createShopperSessionAPI: CreateShopperSessionAPI
@@ -130,6 +132,7 @@ public class PayPalClient: NSObject {
 
         let tokenType = sessionType.tokenType
         self.tokenType = tokenType
+        self.payPalSessionURLConfig = urlConfig
         analyticsData = PayPalCheckoutAnalyticsData(
             tokenType: tokenType,
             userIdentity: userIdentity,
@@ -294,8 +297,7 @@ public class PayPalClient: NSObject {
             items.first { $0.name.compare(name) == .orderedSame }?.value
         }
 
-        let path = url.path.lowercased()
-        let isCancel = path.contains("/cancel")
+        let isCancel = isCancelRedirect(url)
 
         let vaultTokenID = queryValue("approval_token_id")
         let vaultSessionID = queryValue("approval_session_id")
@@ -898,6 +900,17 @@ public class PayPalClient: NSObject {
         vaultURLComponents?.queryItems?.append(nativeXOQueryItem)
 
         return vaultURLComponents?.url
+    }
+
+    /// Returns `true` if `url`, ignoring its query parameters, equals the configured cancel URL.
+    private func isCancelRedirect(_ url: URL) -> Bool {
+        guard let cancelAppURL = payPalSessionURLConfig?.cancelAppURL,
+            var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else {
+            return false
+        }
+        components.query = nil
+        return components.url == cancelAppURL
     }
 
     private func vaultResultURL(from url: URL) -> URL {
