@@ -27,7 +27,7 @@ public class PayPalClient: NSObject {
     var vaultAppSwitchCompletion: ((Result<PayPalVaultResult, CoreSDKError>) -> Void)?
     var urlOpener: URLOpener = UIApplication.shared
 
-    var urlConfig: PayPalURLConfig?
+    private var payPalSessionURLConfig: PayPalURLConfig?
 
     private let clientConfigAPI: UpdateClientConfigAPI
     private let webAuthenticationSession: WebAuthenticationSession
@@ -132,7 +132,7 @@ public class PayPalClient: NSObject {
 
         let tokenType = sessionType.tokenType
         self.tokenType = tokenType
-        self.urlConfig = urlConfig
+        self.payPalSessionURLConfig = urlConfig
         analyticsData = PayPalCheckoutAnalyticsData(
             tokenType: tokenType,
             userIdentity: userIdentity,
@@ -904,7 +904,7 @@ public class PayPalClient: NSObject {
 
     /// Returns `true` if `url`, ignoring its query parameters, equals the configured cancel URL.
     private func isCancelRedirect(_ url: URL) -> Bool {
-        guard let cancelAppURL = urlConfig?.cancelAppURL,
+        guard let cancelAppURL = payPalSessionURLConfig?.cancelAppURL,
             var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else {
             return false
