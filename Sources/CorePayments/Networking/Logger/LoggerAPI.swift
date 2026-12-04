@@ -68,7 +68,9 @@ class LoggerAPI: AnalyticsEventTracking {
         let url = URL(string: "https://www.sandbox.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")!
         let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
         
-        return try await http.performRequest(httpRequest)
+        let response = try await http.performRequest(httpRequest)
+        print(response.status)
+        return response
     }
 }
 
