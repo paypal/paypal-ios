@@ -217,7 +217,8 @@ public struct AnalyticsService {
                 checkoutAnalyticsData: checkoutAnalyticsData
             )
 
-            let (_) = try await trackingEventsAPI.sendEvent(with: eventData)
+            let httpResponse = try await trackingEventsAPI.sendEvent(with: eventData)
+            print(httpResponse.status)
         } catch {
             if Task.isCancelled || error is CancellationError {
                 return
