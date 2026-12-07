@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import CustomDump
 @testable import TestShared
 @testable import CorePayments
 
@@ -53,5 +54,35 @@ class HTTPLogger_Tests: XCTestCase {
         
         let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
         XCTAssertEqual(capturedRequest.method, .post)
+        
+        let expectedURL = URL(string: "https://www.sandbox.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")
+        XCTAssertEqual(capturedRequest.url, expectedURL)
+        
+        let expectedHeaders: [HTTPHeader: String] = [
+            .accept: "application/json",
+            .contentType : "application/json"
+        ]
+        XCTAssertEqual(capturedRequest.headers, expectedHeaders)
+        
+        let actualBody = try XCTUnwrap(capturedRequest.body)
+        let expectedBody = """
+            {
+               "tracking": [
+                    {
+                        "one": "two"
+                    }
+                ]
+            }
+        """
+        expectNoDifference(parseJSON(actualBody), parseJSON(expectedBody))
     }
+}
+
+fileprivate func parseJSON(_ jsonData: Data) -> AnyHashable {
+    return try! JSONSerialization.jsonObject(with: jsonData) as! AnyHashable
+}
+
+fileprivate func parseJSON(_ jsonString: String) -> AnyHashable {
+    let jsonData = jsonString.data(using: .utf8)!
+    return parseJSON(jsonData)
 }

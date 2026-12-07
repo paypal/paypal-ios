@@ -145,6 +145,7 @@
 		BCFF051C30C7231E0093D54F /* LoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051B30C7231E0093D54F /* LoggerAPI.swift */; };
 		BCFF051F30C7236C0093D54F /* MockLoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051E30C723660093D54F /* MockLoggerAPI.swift */; };
 		BCFF052130C726060093D54F /* HTTPLogger_Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052030C726060093D54F /* HTTPLogger_Tests.swift */; };
+		BCFF052430C762D00093D54F /* CustomDump in Frameworks */ = {isa = PBXBuildFile; productRef = BCFF052330C762D00093D54F /* CustomDump */; };
 		BE29289FCC7B4A9AB4191AE5 /* PayPalPayments.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BCD5C48527E9200800B074D5 /* PayPalPayments.framework */; };
 		BE4F785327EB656400FF4C0E /* CoreEnvironment+PayPal.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784327EB629100FF4C0E /* CoreEnvironment+PayPal.swift */; };
 		BE4F785427EB656400FF4C0E /* PayPalClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784627EB629100FF4C0E /* PayPalClient.swift */; };
@@ -448,6 +449,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				803C31B4270E430E0067D36E /* TestShared.framework in Frameworks */,
+				BCFF052430C762D00093D54F /* CustomDump in Frameworks */,
 				8034A9E726B875C90055AF13 /* CorePayments.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1062,6 +1064,9 @@
 				8034A9E926B875C90055AF13 /* PBXTargetDependency */,
 			);
 			name = CorePaymentsTests;
+			packageProductDependencies = (
+				BCFF052330C762D00093D54F /* CustomDump */,
+			);
 			productName = PaymentsCoreTests;
 			productReference = 8034A9E326B875C90055AF13 /* CorePaymentsTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -1320,6 +1325,7 @@
 			mainGroup = OBJ_5;
 			packageReferences = (
 				BC18E695303F6E5F004A3910 /* XCRemoteSwiftPackageReference "paypal-risk-ios" */,
+				BCFF052230C762D00093D54F /* XCRemoteSwiftPackageReference "swift-custom-dump" */,
 			);
 			productRefGroup = OBJ_13 /* Products */;
 			projectDirPath = "";
@@ -3636,6 +3642,14 @@
 				version = 5.6.0;
 			};
 		};
+		BCFF052230C762D00093D54F /* XCRemoteSwiftPackageReference "swift-custom-dump" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-custom-dump";
+			requirement = {
+				kind = exactVersion;
+				version = 1.7.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -3643,6 +3657,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BC18E695303F6E5F004A3910 /* XCRemoteSwiftPackageReference "paypal-risk-ios" */;
 			productName = PayPalRisk;
+		};
+		BCFF052330C762D00093D54F /* CustomDump */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BCFF052230C762D00093D54F /* XCRemoteSwiftPackageReference "swift-custom-dump" */;
+			productName = CustomDump;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

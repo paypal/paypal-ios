@@ -69,7 +69,6 @@ class HTTPLogger: LoggerAPI {
         let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
         
         let response = try await http.performRequest(httpRequest)
-        print(response.status)
         return response
     }
 }
