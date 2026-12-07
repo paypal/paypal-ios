@@ -3,7 +3,7 @@ import XCTest
 @testable import TestShared
 @testable import CorePayments
 
-class HTTPLoggerAPI_Tests: XCTestCase {
+class HTTPLogger_Tests: XCTestCase {
 
     // MARK: - Fixtures
     let sandboxConfig = CoreConfig(
@@ -52,5 +52,6 @@ class HTTPLoggerAPI_Tests: XCTestCase {
         _ = try await sut.sendEvent(with: analyticsEventData)
         
         let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
+        XCTAssertEqual(capturedRequest.method, .post)
     }
 }
