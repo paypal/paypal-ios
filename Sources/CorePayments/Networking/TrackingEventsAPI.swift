@@ -12,7 +12,7 @@ class TrackingEventsAPI: AnalyticsEventTracking {
 
     var coreConfig: CoreConfig // exposed for testing
     private var networkingClient: NetworkingClient
-    private var logger: LoggerAPI
+    private var logger: HTTPLogger
 
     // MARK: - Initializer
     
@@ -25,11 +25,11 @@ class TrackingEventsAPI: AnalyticsEventTracking {
             bnCode: merchantConfig.bnCode
         )
         self.networkingClient = NetworkingClient(coreConfig: coreConfig)
-        self.logger = LoggerAPI(coreConfig: coreConfig)
+        self.logger = HTTPLogger(coreConfig: coreConfig)
     }
     
     /// Exposed for injecting MockNetworkingClient in tests
-    init(coreConfig: CoreConfig, networkingClient: NetworkingClient, logger: LoggerAPI) {
+    init(coreConfig: CoreConfig, networkingClient: NetworkingClient, logger: HTTPLogger) {
         self.coreConfig = coreConfig
         self.networkingClient = networkingClient
         self.logger = logger

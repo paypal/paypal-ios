@@ -1,7 +1,7 @@
 import Foundation
 
 /// This class coordinates networking logic for sending log events.
-class LoggerAPI: AnalyticsEventTracking {
+class HTTPLogger: AnalyticsEventTracking {
 
     // MARK: - Private Properties
 
