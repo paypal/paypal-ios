@@ -29,7 +29,14 @@ class HTTPLogger_Tests: XCTestCase {
         let sut = makeHTTPLogger(config: sandboxConfig)
         
         let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
-        
+        checkoutAnalyticsData.ineligibleReason = "sample-ineligible-reason"
+        checkoutAnalyticsData.isCachedSession = true
+        checkoutAnalyticsData.isVaultRequest = true
+        checkoutAnalyticsData.paypalNativeAppInstalled = true
+        checkoutAnalyticsData.shopperSessionExpiration = "sample-shopper-session-expiration"
+        checkoutAnalyticsData.shopperSessionID = "sample-shopper-session-id"
+        checkoutAnalyticsData.userAction = "sample-user-action"
+
         let analyticsEventData = AnalyticsEventData(
             environment: "sample-environment",
             eventName: "sample-event-name",
@@ -43,10 +50,10 @@ class HTTPLogger_Tests: XCTestCase {
             errorDescription: "sample-error-description",
             startTime: 123,
             endTime: 456,
-            endpoint: "sample-endpoint",
+            endpoint: "sample/endpoint/",
             presentationType: "sample-presentation-type",
             flow: "sample-flow",
-            checkoutAnalyticsData: PayPalCheckoutAnalyticsData()
+            checkoutAnalyticsData: checkoutAnalyticsData
         )
         http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         
@@ -69,7 +76,49 @@ class HTTPLogger_Tests: XCTestCase {
             {
                "tracking": [
                     {
-                        "one": "two"
+                         "app_id": "N/A",
+                         "app_name": "N/A",
+                         "app_switch_eligible": true,
+                         "bn_code": "sample-bn-code",
+                         "button_type": "sample-button-type",
+                         "cancel_app_url": "/sample/cancel/app/url",
+                         "partner_client_id": "sample-client-id",
+                         "client_os": "1.2.3",
+                         "c_sdk_ver": "1.2.3",
+                         "comp": "ppcpclientsdk",
+                         "correlation_id": "sample-correlation-id",
+                         "device_manufacturer": "Apple",
+                         "mobile_device_model": "sample device model",
+                         "endpoint": "/sample/endpoint",
+                         "end_time": 456,
+                         "merchant_sdk_env": "sample-environment",
+                         "error_desc": "sample-error-description",
+                         "event_name": "sample-event-name",
+                         "event_source": "mobile-native",
+                         "fallback_scheme_url": "/sample/fallback/scheme/url",
+                         "fallback_url": "/sample/fallback/url",
+                         "flow": "sample-flow",
+                         "ineligible_reason": "sample-ineligible-reason",
+                         "is_cached_session": true,
+                         "is_simulator": true,
+                         "is_vault": true,
+                         "mapv": "sample-merchant-app-version",
+                         "merchant_id": "sample-merchant-id",
+                         "order_id": "sample-order-id",
+                         "ios_package_manager": "sample-package-manager",
+                         "paypal_installed": true,
+                         "platform": "iOS",
+                         "presentation_type": "sample-presentation-type",
+                         "return_app_url": "/sample/return/app/url",
+                         "vault_setup_token": "sample-setup-token",
+                         "shopper_session_expiration": "sample-shopper-session-expiration",
+                         "shopper_session_id": "sample-shopper-session-id",
+                         "start_time": 123,
+                         "tenant_name": "PayPal",
+                         "t": "123456789",
+                         "url": "/sample/url",
+                         "user_action": "sample-user-action",
+                         "venmo_installed": true
                     }
                 ]
             }
