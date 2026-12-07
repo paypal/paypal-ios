@@ -146,6 +146,8 @@
 		BCFF051F30C7236C0093D54F /* MockLoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051E30C723660093D54F /* MockLoggerAPI.swift */; };
 		BCFF052130C726060093D54F /* HTTPLogger_Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052030C726060093D54F /* HTTPLogger_Tests.swift */; };
 		BCFF052430C762D00093D54F /* CustomDump in Frameworks */ = {isa = PBXBuildFile; productRef = BCFF052330C762D00093D54F /* CustomDump */; };
+		BCFF052630C76D400093D54F /* DeviceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052530C76D3E0093D54F /* DeviceData.swift */; };
+		BCFF052830C76D840093D54F /* DeviceData_Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052730C76D840093D54F /* DeviceData_Tests.swift */; };
 		BE29289FCC7B4A9AB4191AE5 /* PayPalPayments.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BCD5C48527E9200800B074D5 /* PayPalPayments.framework */; };
 		BE4F785327EB656400FF4C0E /* CoreEnvironment+PayPal.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784327EB629100FF4C0E /* CoreEnvironment+PayPal.swift */; };
 		BE4F785427EB656400FF4C0E /* PayPalClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784627EB629100FF4C0E /* PayPalClient.swift */; };
@@ -390,6 +392,8 @@
 		BCFF051B30C7231E0093D54F /* LoggerAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerAPI.swift; sourceTree = "<group>"; };
 		BCFF051E30C723660093D54F /* MockLoggerAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockLoggerAPI.swift; sourceTree = "<group>"; };
 		BCFF052030C726060093D54F /* HTTPLogger_Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPLogger_Tests.swift; sourceTree = "<group>"; };
+		BCFF052530C76D3E0093D54F /* DeviceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceData.swift; sourceTree = "<group>"; };
+		BCFF052730C76D840093D54F /* DeviceData_Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceData_Tests.swift; sourceTree = "<group>"; };
 		BE00B79B2742F96200758C63 /* PayPalButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayPalButton.swift; sourceTree = "<group>"; };
 		BE00B79D2742F9F000758C63 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BE00B7A82743F6AF00758C63 /* PayPalCreditButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayPalCreditButton.swift; sourceTree = "<group>"; };
@@ -635,6 +639,7 @@
 				80B96AAD2A9806B300C62916 /* Mocks */,
 				8036C1E0270F9BE700C0F091 /* NetworkingClient_Tests.swift */,
 				802EFBD92A968BCD00AB709D /* TrackingEventsAPI_Tests.swift */,
+				BCFF052730C76D840093D54F /* DeviceData_Tests.swift */,
 			);
 			path = PaymentsCoreTests;
 			sourceTree = "<group>";
@@ -669,16 +674,17 @@
 		80B9F85226B8750000D67843 /* CorePayments */ = {
 			isa = PBXGroup;
 			children = (
-				3BBD50E92E85D8770049C4D5 /* UIApplication+URLOpener.swift */,
-				BE4F784827EB629100FF4C0E /* WebAuthenticationSession.swift */,
+				BCFF052530C76D3E0093D54F /* DeviceData.swift */,
+				807C5E6829102D9800ECECD8 /* AnalyticsEventData.swift */,
 				06CE009826F3D1660000CC46 /* CoreConfig.swift */,
+				80DB2F752980795D00CFB86A /* CorePaymentsError.swift */,
 				065A4DBB26FCD8080007014A /* CoreSDKError.swift */,
 				BEA100E526EF9EDA0036A6A5 /* Networking */,
-				807C5E6829102D9800ECECD8 /* AnalyticsEventData.swift */,
 				7C516037E8303B85D18581E4 /* PayPalCheckoutAnalyticsData.swift */,
 				8021B68F29144E6D000FBC54 /* PayPalCoreConstants.swift */,
-				80DB2F752980795D00CFB86A /* CorePaymentsError.swift */,
 				3BE738632B9A4A4500598F05 /* PrivacyInfo.xcprivacy */,
+				3BBD50E92E85D8770049C4D5 /* UIApplication+URLOpener.swift */,
+				BE4F784827EB629100FF4C0E /* WebAuthenticationSession.swift */,
 			);
 			name = CorePayments;
 			path = Sources/CorePayments;
@@ -1469,6 +1475,7 @@
 				80FC261D29847AC7008EC841 /* HTTP_Tests.swift in Sources */,
 				802EFBDB2A96B47A00AB709D /* TrackingEventsAPI_Tests.swift in Sources */,
 				BCFF052130C726060093D54F /* HTTPLogger_Tests.swift in Sources */,
+				BCFF052830C76D840093D54F /* DeviceData_Tests.swift in Sources */,
 				BCFF051F30C7236C0093D54F /* MockLoggerAPI.swift in Sources */,
 				802C4A762945676E00896A5D /* AnalyticsService_Tests.swift in Sources */,
 				3BF06F412E1633D7002CA7B4 /* UpdateClientConfigAP_Tests.swift in Sources */,
@@ -1511,6 +1518,7 @@
 				BCFF051930BE27950093D54F /* LogLevel.swift in Sources */,
 				80E2FDC32A8354AD0045593D /* RESTRequest.swift in Sources */,
 				3DC42BA927187E8300B71645 /* ErrorResponse.swift in Sources */,
+				BCFF052630C76D400093D54F /* DeviceData.swift in Sources */,
 				807D56AC2A869044009E591D /* GraphQLHTTPPostBody.swift in Sources */,
 				804E62822937EBCE004B9FEF /* HTTP.swift in Sources */,
 				BC04836F27B2FB3600FA7B46 /* URLSessionProtocol.swift in Sources */,

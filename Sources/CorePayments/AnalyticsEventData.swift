@@ -56,15 +56,15 @@ struct AnalyticsEventData: Encodable {
         case venmoInstalled = "venmo_installed"
     }
     
-    let appID: String = Bundle.main.infoDictionary?[kCFBundleIdentifierKey as String] as? String ?? "N/A"
+    let appID: String
     
-    let appName: String = Bundle.main.infoDictionary?[kCFBundleNameKey as String] as? String ?? "N/A"
+    let appName: String
     
     let clientID: String
 
-    let clientSDKVersion = PayPalCoreConstants.payPalSDKVersion
+    let clientSDKVersion: String
 
-    let clientOS: String = UIDevice.current.systemName + " " + UIDevice.current.systemVersion
+    let clientOS: String
 
     let component = "ppcpclientsdk"
 
@@ -80,36 +80,13 @@ struct AnalyticsEventData: Encodable {
     
     let orderID: String?
 
-    let packageManager: String = {
-        #if COCOAPODS
-            "CocoaPods"
-        #elseif SWIFT_PACKAGE
-            "Swift Package Manager"
-        #else
-            "Carthage or Other"
-        #endif
-    }()
+    let packageManager: String
 
-    let isSimulator: Bool = {
-        #if targetEnvironment(simulator)
-            true
-        #else
-            false
-        #endif
-    }()
+    let isSimulator: Bool
     
-    let merchantAppVersion: String = Bundle.main.infoDictionary?[kCFBundleVersionKey as String] as? String ?? "N/A"
+    let merchantAppVersion: String
 
-    let deviceModel: String = {
-        var systemInfo = utsname()
-        uname(&systemInfo)
-        let machineMirror = Mirror(reflecting: systemInfo.machine)
-        let identifier = machineMirror.children.reduce("") { identifier, element in
-            guard let value = element.value as? Int8, value != 0 else { return identifier }
-            return identifier + String(UnicodeScalar(UInt8(value)))
-        }
-        return identifier
-    }()
+    let deviceModel: String
 
     let platform = "iOS"
   
@@ -186,8 +163,17 @@ struct AnalyticsEventData: Encodable {
         endpoint: String? = nil,
         presentationType: String? = nil,
         flow: String? = nil,
-        checkoutAnalyticsData: PayPalCheckoutAnalyticsData? = nil
+        checkoutAnalyticsData: PayPalCheckoutAnalyticsData? = nil,
+        deviceData: DeviceData = DeviceData.shared
     ) {
+        self.appID = deviceData.appID
+        self.appName = deviceData.appName
+        self.merchantAppVersion = deviceData.merchantAppVersion
+        self.clientSDKVersion = deviceData.clientSDKVersion
+        self.clientOS = deviceData.clientOS
+        self.packageManager = deviceData.packageManager
+        self.isSimulator = deviceData.isSimulator
+        self.deviceModel = deviceData.deviceModel
         self.environment = environment
         self.eventName = eventName
         self.clientID = clientID

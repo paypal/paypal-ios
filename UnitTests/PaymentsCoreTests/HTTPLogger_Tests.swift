@@ -36,7 +36,18 @@ class HTTPLogger_Tests: XCTestCase {
         checkoutAnalyticsData.shopperSessionExpiration = "sample-shopper-session-expiration"
         checkoutAnalyticsData.shopperSessionID = "sample-shopper-session-id"
         checkoutAnalyticsData.userAction = "sample-user-action"
-
+        
+        let deviceData = DeviceData(
+            appID: "sample-app-id",
+            appName: "sample-app-name",
+            merchantAppVersion: "sample-merchant-app-version",
+            clientSDKVersion: "1.2.3",
+            clientOS: "SampleOS 1.2.3",
+            packageManager: "sample-package-manager",
+            isSimulator: true,
+            deviceModel: "Sample Device 456"
+        )
+        
         let analyticsEventData = AnalyticsEventData(
             environment: "sample-environment",
             eventName: "sample-event-name",
@@ -53,7 +64,8 @@ class HTTPLogger_Tests: XCTestCase {
             endpoint: "sample/endpoint/",
             presentationType: "sample-presentation-type",
             flow: "sample-flow",
-            checkoutAnalyticsData: checkoutAnalyticsData
+            checkoutAnalyticsData: checkoutAnalyticsData,
+            deviceData: deviceData
         )
         http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         
