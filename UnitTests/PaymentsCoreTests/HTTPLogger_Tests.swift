@@ -13,16 +13,18 @@ class HTTPLogger_Tests: XCTestCase {
     // NOTE: this can be empty, none of these values are encoded by the
     // PayPalCheckoutAnalyticsData.encode() method
     let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
-
-    var http: MockHTTP!
     
+    var http: MockHTTP!
+    var dateProvider: MockDateProvider!
+
     override func setUp() {
         super.setUp()
         http = MockHTTP(coreConfig: sandboxConfig)
+        dateProvider = MockDateProvider()
     }
     
     func makeHTTPLogger(config: CoreConfig) -> HTTPLogger {
-        return HTTPLogger(coreConfig: config, http: http)
+        return HTTPLogger(coreConfig: config, http: http, dateProvider: dateProvider)
     }
     
     func testSendEvent_placeholder() async throws {
@@ -30,13 +32,20 @@ class HTTPLogger_Tests: XCTestCase {
         
         let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
         checkoutAnalyticsData.ineligibleReason = "sample-ineligible-reason"
+        checkoutAnalyticsData.appSwitchEligible = true
         checkoutAnalyticsData.isCachedSession = true
         checkoutAnalyticsData.isVaultRequest = true
         checkoutAnalyticsData.paypalNativeAppInstalled = true
         checkoutAnalyticsData.shopperSessionExpiration = "sample-shopper-session-expiration"
         checkoutAnalyticsData.shopperSessionID = "sample-shopper-session-id"
         checkoutAnalyticsData.userAction = "sample-user-action"
-        
+        checkoutAnalyticsData.venmoInstalled = true
+        checkoutAnalyticsData.cancelAppURL = URL(string: "/sample/cancel/app/url")
+        checkoutAnalyticsData.returnAppURL = URL(string: "/sample/return/app/url")
+        checkoutAnalyticsData.fallbackUrl = "/sample/fallback/url"
+        checkoutAnalyticsData.fallbackSchemeURL = URL(string: "/sample/fallback/scheme/url")
+        checkoutAnalyticsData.url = URL(string: "/sample/url")
+
         let deviceData = DeviceData(
             appID: "sample-app-id",
             appName: "sample-app-name",
@@ -61,7 +70,7 @@ class HTTPLogger_Tests: XCTestCase {
             errorDescription: "sample-error-description",
             startTime: 123,
             endTime: 456,
-            endpoint: "sample/endpoint/",
+            endpoint: "/sample/endpoint",
             presentationType: "sample-presentation-type",
             flow: "sample-flow",
             checkoutAnalyticsData: checkoutAnalyticsData,
@@ -69,6 +78,7 @@ class HTTPLogger_Tests: XCTestCase {
         )
         http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         
+        dateProvider.stubNow(withValue: 123456789)
         _ = try await sut.sendEvent(with: analyticsEventData)
         
         let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
@@ -88,19 +98,19 @@ class HTTPLogger_Tests: XCTestCase {
             {
                "tracking": [
                     {
-                         "app_id": "N/A",
-                         "app_name": "N/A",
+                         "app_id": "sample-app-id",
+                         "app_name": "sample-app-name",
                          "app_switch_eligible": true,
                          "bn_code": "sample-bn-code",
                          "button_type": "sample-button-type",
                          "cancel_app_url": "/sample/cancel/app/url",
                          "partner_client_id": "sample-client-id",
-                         "client_os": "1.2.3",
+                         "client_os": "SampleOS 1.2.3",
                          "c_sdk_ver": "1.2.3",
                          "comp": "ppcpclientsdk",
                          "correlation_id": "sample-correlation-id",
                          "device_manufacturer": "Apple",
-                         "mobile_device_model": "sample device model",
+                         "mobile_device_model": "Sample Device 456",
                          "endpoint": "/sample/endpoint",
                          "end_time": 456,
                          "merchant_sdk_env": "sample-environment",
