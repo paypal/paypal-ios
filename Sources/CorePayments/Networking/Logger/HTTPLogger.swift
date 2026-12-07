@@ -41,18 +41,6 @@ class HTTPLogger: LoggerAPI {
         
         
         let jsonObject: [String: Any] = [
-            "metrics": [
-                [
-                    "metricNamespace": "com.paypal.ios.sdk",
-                    "metricEventName": data.eventName,
-                    "metricValue": 1,
-                    "metricType": "counter",
-                    "dimensions": [
-                        "client_os": data.clientOS,
-                        "client_sdk_version": data.clientSDKVersion
-                    ]
-                ]
-            ],
             "tracking": [
                 convertAnalyticsEventDataToDictionary(analyticsEventData: data)
             ]
