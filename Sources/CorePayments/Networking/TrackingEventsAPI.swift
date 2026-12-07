@@ -12,7 +12,7 @@ class TrackingEventsAPI: AnalyticsEventTracking {
 
     var coreConfig: CoreConfig // exposed for testing
     private var networkingClient: NetworkingClient
-    private var logger: HTTPLogger
+    private var logger: LoggerAPI
 
     // MARK: - Initializer
     
@@ -29,7 +29,7 @@ class TrackingEventsAPI: AnalyticsEventTracking {
     }
     
     /// Exposed for injecting MockNetworkingClient in tests
-    init(coreConfig: CoreConfig, networkingClient: NetworkingClient, logger: HTTPLogger) {
+    init(coreConfig: CoreConfig, networkingClient: NetworkingClient, logger: LoggerAPI) {
         self.coreConfig = coreConfig
         self.networkingClient = networkingClient
         self.logger = logger

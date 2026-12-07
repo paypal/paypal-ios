@@ -11,25 +11,23 @@ class HTTPLoggerAPI_Tests: XCTestCase {
     
     // NOTE: this can be empty, none of these values are encoded by the
     // PayPalCheckoutAnalyticsData.encode() method
-    let checkoutAnalyticsData: PayPalCheckoutAnalyticsData()
+    let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
 
-    var sut: HTTPLogger!
     var http: MockHTTP!
     
     override func setUp() {
         super.setUp()
-        http = MockHTTP(coreConfig: coreConfig)
+        http = MockHTTP(coreConfig: sandboxConfig)
     }
-
-    func testSendEvent_placeholder() {
-        sut = HTTPLogger(coreConfig: sandboxConfig, http: http)
+    
+    func makeHTTPLogger(config: CoreConfig) -> HTTPLogger {
+        return HTTPLogger(coreConfig: config, http: http)
+    }
+    
+    func testSendEvent_placeholder() async throws {
+        let sut = makeHTTPLogger(config: sandboxConfig)
         
-        let checkoutAnalyticsData = PayPalCheckoutAnalyticsData(
-            tokenType: .orderID,
-            userIdentity: .init(existingPayPalSessionID: ""),
-            urlConfig: PayPalURLConfig(returnAppURL: URL(), cancelAppURL: URL(), fallbackSchemeURL: URL()),
-            userAction: PayPalUserAction()
-        )
+        let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
         
         let analyticsEventData = AnalyticsEventData(
             environment: "sample-environment",
@@ -49,10 +47,10 @@ class HTTPLoggerAPI_Tests: XCTestCase {
             flow: "sample-flow",
             checkoutAnalyticsData: PayPalCheckoutAnalyticsData()
         )
-        http.stubHTTPResponse = HTTPResponse(status: 200)
+        http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         
-        sut.sendEvent(with: analyticsEventData)
+        _ = try await sut.sendEvent(with: analyticsEventData)
         
-        let capturedRequest = XCTUnwrap(http.capturedHTTPRequest)
+        let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
     }
 }
