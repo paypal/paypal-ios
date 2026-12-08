@@ -9,6 +9,8 @@ class HTTPLogger_Tests: XCTestCase {
     // MARK: - Fixtures
     let sandboxConfig = CoreConfig(
         clientID: "123", environment: .sandbox, merchantID: "sample-merchant_id")
+    let liveConfig = CoreConfig(
+        clientID: "456", environment: .live, merchantID: "sample-merchant_id")
     
     // NOTE: this can be empty, none of these values are encoded by the
     // PayPalCheckoutAnalyticsData.encode() method
@@ -27,7 +29,57 @@ class HTTPLogger_Tests: XCTestCase {
         return HTTPLogger(coreConfig: config, http: http, dateProvider: dateProvider)
     }
     
-    func testSendEvent_placeholder() async throws {
+    func testSendEvent_withSandboxConfig_configuresSandboxHTTPRequestProperly() async throws {
+        let sut = makeHTTPLogger(config: sandboxConfig)
+        let analyticsEventData = AnalyticsEventData(
+            environment: "sample-environment",
+            eventName: "sample-event-name",
+            clientID: "sample-client-id",
+            merchantID: "sample-merchant-id",
+        )
+        
+        http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        _ = try await sut.track(with: analyticsEventData)
+        
+        let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
+        XCTAssertEqual(capturedRequest.method, .post)
+        
+        let expectedHeaders: [HTTPHeader: String] = [
+            .accept: "application/json",
+            .contentType : "application/json"
+        ]
+        XCTAssertEqual(capturedRequest.headers, expectedHeaders)
+
+        let expectedURL = URL(string: "https://www.sandbox.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")
+        XCTAssertEqual(capturedRequest.url.absoluteString, expectedURL?.absoluteString)
+    }
+    
+    func testSendEvent_withLiveConfig_configuresLiveHTTPRequestProperly() async throws {
+        let sut = makeHTTPLogger(config: liveConfig)
+        let analyticsEventData = AnalyticsEventData(
+            environment: "sample-environment",
+            eventName: "sample-event-name",
+            clientID: "sample-client-id",
+            merchantID: "sample-merchant-id",
+        )
+        
+        http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        _ = try await sut.track(with: analyticsEventData)
+        
+        let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
+        XCTAssertEqual(capturedRequest.method, .post)
+
+        let expectedHeaders: [HTTPHeader: String] = [
+            .accept: "application/json",
+            .contentType : "application/json"
+        ]
+        XCTAssertEqual(capturedRequest.headers, expectedHeaders)
+
+        let expectedURL = URL(string: "https://www.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")
+        XCTAssertEqual(capturedRequest.url.absoluteString, expectedURL?.absoluteString)
+    }
+    
+    func testSendEvent_sendsAllProperties() async throws {
         let sut = makeHTTPLogger(config: sandboxConfig)
         
         let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
@@ -83,15 +135,6 @@ class HTTPLogger_Tests: XCTestCase {
         
         let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
         XCTAssertEqual(capturedRequest.method, .post)
-        
-        let expectedURL = URL(string: "https://www.sandbox.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")
-        XCTAssertEqual(capturedRequest.url, expectedURL)
-        
-        let expectedHeaders: [HTTPHeader: String] = [
-            .accept: "application/json",
-            .contentType : "application/json"
-        ]
-        XCTAssertEqual(capturedRequest.headers, expectedHeaders)
         
         let actualBody = try XCTUnwrap(capturedRequest.body)
         let expectedBody = """

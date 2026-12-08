@@ -55,13 +55,30 @@ class HTTPLogger: LoggerAPI {
             .accept: "application/json",
             .contentType : "application/json"
         ]
-        let url = URL(string: "https://www.sandbox.paypal.com/xoplatform/logger/api/logger?disableSetCookie=true")!
-        let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
         
-        let response = try await http.performRequest(httpRequest)
-        return response
+        if let url = makeLoggerURL() {
+            let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
+            return try await http.performRequest(httpRequest)
+        }
+        
+        throw NetworkingError.loggerURLInvalidError
     }
-
+    
+    private func makeLoggerURL() -> URL? {
+        let baseURL: URL?
+        switch coreConfig.environment {
+        case .sandbox:
+            baseURL = URL(string: "https://www.sandbox.paypal.com")
+        case .live:
+            baseURL = URL(string: "https://www.paypal.com")
+        case .custom(_, _):
+            // TODO: consider providing support for custom logger endpoints
+            baseURL = nil
+        }
+        let href = "xoplatform/logger/api/logger?disableSetCookie=true"
+        return URL(string: href, relativeTo: baseURL)
+    }
+    
     private func convertAnalyticsEventDataToDictionary(analyticsEventData data: AnalyticsEventData) -> [String: Any] {
         // Optional values are only included when present, since JSONSerialization can't serialize nil.
         // URLs are converted to strings for the same reason.
