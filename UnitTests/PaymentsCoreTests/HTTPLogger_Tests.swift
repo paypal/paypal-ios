@@ -79,7 +79,7 @@ class HTTPLogger_Tests: XCTestCase {
         http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         
         dateProvider.stubNow(withValue: 123456789)
-        _ = try await sut.sendEvent(with: analyticsEventData)
+        _ = try await sut.track(with: analyticsEventData)
         
         let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
         XCTAssertEqual(capturedRequest.method, .post)

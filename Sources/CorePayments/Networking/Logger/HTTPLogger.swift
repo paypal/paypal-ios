@@ -23,7 +23,7 @@ class HTTPLogger: LoggerAPI {
         self.dateProvider = dateProvider
     }
     
-    func sendEvent(with data: AnalyticsEventData) async throws -> HTTPResponse {
+    func track(with data: AnalyticsEventData) async throws -> HTTPResponse {
         
 //        type TransportData = {
 //          meta: Record<string, unknown>;
