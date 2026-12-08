@@ -24,24 +24,6 @@ class HTTPLogger: LoggerAPI {
     }
     
     func track(with data: AnalyticsEventData) async throws -> HTTPResponse {
-        
-//        type TransportData = {
-//          meta: Record<string, unknown>;
-//          events: Array<LogEvent>;
-//          metrics: Array<LoggerNodeWebMetricPayload>;
-//          tracking: Array<LogPayload>;
-//        };
-        
-        
-//        type LoggerNodeWebMetricPayload = {
-//          metricNamespace: string;
-//          metricEventName: string;
-//          metricValue: number;
-//          metricType: "counter" | "histogram";
-//          dimensions?: Record<string, unknown>;
-//        };
-        
-        
         let jsonObject: [String: Any] = [
             "tracking": [
                 convertAnalyticsEventDataToDictionary(analyticsEventData: data)
@@ -56,15 +38,12 @@ class HTTPLogger: LoggerAPI {
             .contentType : "application/json"
         ]
         
-        if let url = makeLoggerURL() {
-            let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
-            return try await http.performRequest(httpRequest)
-        }
-        
-        throw NetworkingError.loggerURLInvalidError
+        let url = try makeLoggerURL()
+        let httpRequest = HTTPRequest(headers: headers, method: .post, url: url, body: body)
+        return try await http.performRequest(httpRequest)
     }
     
-    private func makeLoggerURL() -> URL? {
+    private func makeLoggerURL() throws -> URL {
         let baseURL: URL?
         switch coreConfig.environment {
         case .sandbox:
@@ -73,10 +52,13 @@ class HTTPLogger: LoggerAPI {
             baseURL = URL(string: "https://www.paypal.com")
         case .custom(_, _):
             // TODO: consider providing support for custom logger endpoints
-            baseURL = nil
+            throw NetworkingError.loggerURLInvalidError
         }
         let href = "xoplatform/logger/api/logger?disableSetCookie=true"
-        return URL(string: href, relativeTo: baseURL)
+        if let result = URL(string: href, relativeTo: baseURL) {
+            return result
+        }
+        throw NetworkingError.loggerURLInvalidError
     }
     
     private func convertAnalyticsEventDataToDictionary(analyticsEventData data: AnalyticsEventData) -> [String: Any] {
