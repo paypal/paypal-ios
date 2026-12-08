@@ -190,6 +190,69 @@ class HTTPLogger_Tests: XCTestCase {
         """
         expectNoDifference(parseJSON(actualBody), parseJSON(expectedBody))
     }
+    
+    func testSendEvent_omitsOptionalPropertiesWhenTheyAreNotPresent() async throws {
+        let sut = makeHTTPLogger(config: sandboxConfig)
+        
+        let checkoutAnalyticsData = PayPalCheckoutAnalyticsData()
+
+        let deviceData = DeviceData(
+            appID: "sample-app-id",
+            appName: "sample-app-name",
+            merchantAppVersion: "sample-merchant-app-version",
+            clientSDKVersion: "1.2.3",
+            clientOS: "SampleOS 1.2.3",
+            packageManager: "sample-package-manager",
+            isSimulator: true,
+            deviceModel: "Sample Device 456"
+        )
+        
+        let analyticsEventData = AnalyticsEventData(
+            environment: "sample-environment",
+            eventName: "sample-event-name",
+            clientID: "sample-client-id",
+            merchantID: "sample-merchant-id",
+            checkoutAnalyticsData: checkoutAnalyticsData,
+            deviceData: deviceData
+        )
+
+        http.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        
+        dateProvider.stubNow(withValue: 123456789)
+        _ = try await sut.track(with: analyticsEventData)
+        
+        let capturedRequest = try XCTUnwrap(http.capturedHTTPRequest)
+        XCTAssertEqual(capturedRequest.method, .post)
+        
+        let actualBody = try XCTUnwrap(capturedRequest.body)
+        let expectedBody = """
+            {
+               "tracking": [
+                    {
+                         "app_id": "sample-app-id",
+                         "app_name": "sample-app-name",
+                         "partner_client_id": "sample-client-id",
+                         "client_os": "SampleOS 1.2.3",
+                         "c_sdk_ver": "1.2.3",
+                         "comp": "ppcpclientsdk",
+                         "device_manufacturer": "Apple",
+                         "mobile_device_model": "Sample Device 456",
+                         "merchant_sdk_env": "sample-environment",
+                         "event_name": "sample-event-name",
+                         "event_source": "mobile-native",
+                         "is_simulator": true,
+                         "mapv": "sample-merchant-app-version",
+                         "merchant_id": "sample-merchant-id",
+                         "ios_package_manager": "sample-package-manager",
+                         "platform": "iOS",
+                         "tenant_name": "PayPal",
+                         "t": "123456789",
+                    }
+                ]
+            }
+        """
+        expectNoDifference(parseJSON(actualBody), parseJSON(expectedBody))
+    }
 }
 
 fileprivate func parseJSON(_ jsonData: Data) -> AnyHashable {
