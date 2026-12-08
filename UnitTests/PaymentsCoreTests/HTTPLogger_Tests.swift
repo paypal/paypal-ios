@@ -253,6 +253,40 @@ class HTTPLogger_Tests: XCTestCase {
         """
         expectNoDifference(parseJSON(actualBody), parseJSON(expectedBody))
     }
+    
+    func testSendEvent_whenSuccess_bubblesHTTPResponse() async throws {
+        let sut = makeHTTPLogger(config: liveConfig)
+        let analyticsEventData = AnalyticsEventData(
+            environment: "sample-environment",
+            eventName: "sample-event-name",
+            clientID: "sample-client-id",
+            merchantID: "sample-merchant-id",
+        )
+        
+        let stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        http.stubHTTPResponse = stubHTTPResponse
+        let httpResponse = try await sut.track(with: analyticsEventData)
+        XCTAssertEqual(httpResponse, stubHTTPResponse)
+    }
+    
+    func testSendEvent_whenError_bubblesNetworkingClientErrorThrow() async throws {
+        http.stubHTTPError = CoreSDKError(code: 0, domain: "", errorDescription: "Fake error from NetworkingClient")
+        
+        do {
+            let sut = makeHTTPLogger(config: liveConfig)
+            let analyticsEventData = AnalyticsEventData(
+                environment: "sample-environment",
+                eventName: "sample-event-name",
+                clientID: "sample-client-id",
+                merchantID: "sample-merchant-id",
+            )
+            _ = try await sut.track(with: analyticsEventData)
+            XCTFail("Expected an error to be thrown.")
+        } catch {
+            let error = error as NSError
+            XCTAssertEqual(error.localizedDescription, "Fake error from NetworkingClient")
+        }
+    }
 }
 
 fileprivate func parseJSON(_ jsonData: Data) -> AnyHashable {
