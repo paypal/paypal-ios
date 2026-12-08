@@ -98,7 +98,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "ADD4A68A33031418B3676FB6"
+               BlueprintIdentifier = "A3C9ABB2C7A8BCEFBFA2E338"
                BuildableName = "VenmoPaymentsTests.xctest"
                BlueprintName = "VenmoPaymentsTests"
                ReferencedContainer = "container:PayPal.xcodeproj">
@@ -177,7 +177,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "ADD4A68A33031418B3676FB6"
+               BlueprintIdentifier = "A3C9ABB2C7A8BCEFBFA2E338"
                BuildableName = "VenmoPaymentsTests.xctest"
                BlueprintName = "VenmoPaymentsTests"
                ReferencedContainer = "container:PayPal.xcodeproj">

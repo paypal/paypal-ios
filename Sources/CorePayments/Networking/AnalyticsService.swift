@@ -7,21 +7,21 @@ public struct AnalyticsService {
     // MARK: - Internal Properties
     
     private let coreConfig: CoreConfig
-    private let trackingEventsAPI: AnalyticsEventTracking
+    private let logger: LoggerAPI
     private let orderID: String?
     private let setupToken: String?
     // MARK: - Initializer
     
     public init(coreConfig: CoreConfig, orderID: String) {
         self.coreConfig = coreConfig
-        self.trackingEventsAPI = TrackingEventsAPI(coreConfig: coreConfig)
+        self.logger = HTTPLogger(coreConfig: coreConfig)
         self.orderID = orderID
         self.setupToken = nil
     }
 
     public init(coreConfig: CoreConfig, setupToken: String) {
         self.coreConfig = coreConfig
-        self.trackingEventsAPI = TrackingEventsAPI(coreConfig: coreConfig)
+        self.logger = HTTPLogger(coreConfig: coreConfig)
         self.setupToken = setupToken
         /// Android logs setup token as "order_id" this is to ensure parity between platforms 
         self.orderID = setupToken
@@ -36,15 +36,15 @@ public struct AnalyticsService {
     /// with no `orderID`/`setupToken` yet known.
     public init(coreConfig: CoreConfig) {
         self.coreConfig = coreConfig
-        self.trackingEventsAPI = TrackingEventsAPI(coreConfig: coreConfig)
+        self.logger = HTTPLogger(coreConfig: coreConfig)
         self.orderID = nil
         self.setupToken = nil
     }
 
     /// Exposed for testing
-    init(coreConfig: CoreConfig, orderID: String, trackingEventsAPI: AnalyticsEventTracking) {
+    init(coreConfig: CoreConfig, orderID: String, logger: LoggerAPI) {
         self.coreConfig = coreConfig
-        self.trackingEventsAPI = trackingEventsAPI
+        self.logger = logger
         self.orderID = orderID
         self.setupToken = nil
     }
@@ -217,7 +217,8 @@ public struct AnalyticsService {
                 checkoutAnalyticsData: checkoutAnalyticsData
             )
 
-            let (_) = try await trackingEventsAPI.sendEvent(with: eventData)
+            let httpResponse = try await logger.track(with: eventData)
+            print(httpResponse.status)
         } catch {
             if Task.isCancelled || error is CancellationError {
                 return

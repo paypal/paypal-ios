@@ -1,31 +1,33 @@
 import Foundation
 @testable import CorePayments
 
-class MockTrackingEventsAPI: AnalyticsEventTracking {
-    
+class MockLoggerAPI: LoggerAPI {
+
     var stubHTTPResponse: HTTPResponse?
     var stubError: Error?
-    var sendEventDelay: UInt64 = 0
-    var onSendEvent: (() -> Void)?
+    var trackWithDataDelay: UInt64 = 0
+    var onTrackWithDataCalled: (() -> Void)?
+    var numTrackWithDataInvocations = 0
     
     var capturedAnalyticsEventData: AnalyticsEventData?
-    
-    func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
-        if sendEventDelay > 0 {
-            try await Task.sleep(nanoseconds: sendEventDelay)
+
+    func track(with data: AnalyticsEventData) async throws -> HTTPResponse {
+        numTrackWithDataInvocations += 1
+        if trackWithDataDelay > 0 {
+            try await Task.sleep(nanoseconds: trackWithDataDelay)
         }
 
-        capturedAnalyticsEventData = analyticsEventData
-        onSendEvent?()
-        
+        capturedAnalyticsEventData = data
+        onTrackWithDataCalled?()
+
         if let stubError {
             throw stubError
         }
-        
+
         if let stubHTTPResponse {
             return stubHTTPResponse
         }
-        
+
         throw CoreSDKError(code: 0, domain: "", errorDescription: "Stubbed responses not implemented for this mock.")
     }
 }

@@ -7,7 +7,7 @@ class AnalyticsService_Tests: XCTestCase {
     // MARK: - Helper properties
 
     var sut: AnalyticsService!
-    var mockTrackingEventsAPI: MockTrackingEventsAPI!
+    var logger: MockLoggerAPI!
     var coreConfig = CoreConfig(clientID: "some-client-id", environment: .sandbox, merchantID: "some-merchant-id")
 
     // MARK: - Test lifecycle
@@ -15,35 +15,35 @@ class AnalyticsService_Tests: XCTestCase {
     override func setUp() {
         super.setUp()
                 
-        mockTrackingEventsAPI = MockTrackingEventsAPI()
-        sut = AnalyticsService(coreConfig: coreConfig, orderID: "some-order-id", trackingEventsAPI: mockTrackingEventsAPI)
+        logger = MockLoggerAPI()
+        sut = AnalyticsService(coreConfig: coreConfig, orderID: "some-order-id", logger: logger)
     }
 
     // MARK: - sendEvent()
 
     func testSendEvent_dispatchesAnalyticsEvent() async {
-        mockTrackingEventsAPI.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        logger.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
 
         await sut.performEventRequest("some-event", correlationID: "fake-correlation-id")
 
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.eventName, "some-event")
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.correlationID, "fake-correlation-id")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.eventName, "some-event")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.correlationID, "fake-correlation-id")
     }
 
     func testSendEvent_withBackgroundProtection_dispatchesAnalyticsEvent() async {
-        mockTrackingEventsAPI.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        logger.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         let expectation = expectation(description: "background-protected analytics sent")
-        mockTrackingEventsAPI.onSendEvent = { expectation.fulfill() }
+        logger.onTrackWithDataCalled = { expectation.fulfill() }
 
         sut.sendEvent("bg-event", withBackgroundProtection: true)
         await fulfillment(of: [expectation], timeout: 2.0)
 
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.eventName, "bg-event")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.eventName, "bg-event")
     }
 
     func testPerformEventRequest_whenTaskCancelled_doesNotCallAPI() async {
-        mockTrackingEventsAPI.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
-        mockTrackingEventsAPI.sendEventDelay = 500_000_000
+        logger.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        logger.trackWithDataDelay = 500_000_000
 
         let task = Task {
             await sut.performEventRequest("cancelled-event")
@@ -52,11 +52,11 @@ class AnalyticsService_Tests: XCTestCase {
         task.cancel()
         await task.value
 
-        XCTAssertNil(mockTrackingEventsAPI.capturedAnalyticsEventData)
+        XCTAssertNil(logger.capturedAnalyticsEventData)
     }
 
     func testPerformEventRequest_whenAPIThrowsCancellationError_doesNotThrow() async {
-        mockTrackingEventsAPI.stubError = CancellationError()
+        logger.stubError = CancellationError()
 
         await sut.performEventRequest("some-event")
     }
@@ -64,29 +64,29 @@ class AnalyticsService_Tests: XCTestCase {
     func testSendEvent_sendsAppropriateAnalyticsEventData() async {
         await sut.performEventRequest("some-event", correlationID: "fake-correlation-id")
 
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.eventName, "some-event")
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.clientID, "some-client-id")
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.merchantID, "some-merchant-id")
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.orderID, "some-order-id")
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.correlationID, "fake-correlation-id")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.eventName, "some-event")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.clientID, "some-client-id")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.merchantID, "some-merchant-id")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.orderID, "some-order-id")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.correlationID, "fake-correlation-id")
     }
     
     func testSendEvent_whenLive_sendsAppropriateEnvName() async {
         let sut = AnalyticsService(
             coreConfig: CoreConfig(clientID: "some-client-id", environment: .live, merchantID: "some-mechant-id"),
             orderID: "some-order-id",
-            trackingEventsAPI: mockTrackingEventsAPI
+            logger: logger
         )
         
         await sut.performEventRequest("some-event")
         
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.environment, "live")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.environment, "live")
     }
     
     func testSendEvent_whenSandbox_sendsAppropriateEnvName() async {
         await sut.performEventRequest("some-event")
         
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.environment, "sandbox")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.environment, "sandbox")
     }
     
     func testSendEvent_whenAPIRequestFails_logsErrorToConsole() {
@@ -123,7 +123,7 @@ class AnalyticsService_Tests: XCTestCase {
             checkoutAnalyticsData: checkoutAnalyticsData
         )
 
-        let capturedData = mockTrackingEventsAPI.capturedAnalyticsEventData
+        let capturedData = logger.capturedAnalyticsEventData
 
         XCTAssertEqual(capturedData?.buttonType, "fake-button-type")
         XCTAssertEqual(capturedData?.errorDescription, "fake-error-description")
@@ -151,8 +151,8 @@ class AnalyticsService_Tests: XCTestCase {
         checkoutAnalyticsData.url = launchURL
 
         let expectation = expectation(description: "event sent")
-        mockTrackingEventsAPI.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
-        mockTrackingEventsAPI.onSendEvent = { expectation.fulfill() }
+        logger.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
+        logger.onTrackWithDataCalled = { expectation.fulfill() }
 
         // Uses the background-protected path because its request runs at `.utility` priority. The default path runs
         // at `.background`, which can be deferred indefinitely on a loaded CI runner and can't be observed reliably.
@@ -163,7 +163,7 @@ class AnalyticsService_Tests: XCTestCase {
 
         await fulfillment(of: [expectation], timeout: 10)
 
-        XCTAssertEqual(mockTrackingEventsAPI.capturedAnalyticsEventData?.url, launchURL)
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.url, launchURL)
     }
 
     func testSendEvent_forwardsLatencyFieldsToAnalyticsEventData() async {
@@ -174,7 +174,7 @@ class AnalyticsService_Tests: XCTestCase {
             endpoint: "/graphql/createShopperSessionWithAppSwitchEligibility"
         )
 
-        let capturedData = mockTrackingEventsAPI.capturedAnalyticsEventData
+        let capturedData = logger.capturedAnalyticsEventData
 
         XCTAssertEqual(capturedData?.eventName, "paypal-payments:api-request-latency")
         XCTAssertEqual(capturedData?.startTime, 1_700_000_000_000)
@@ -191,7 +191,7 @@ class AnalyticsService_Tests: XCTestCase {
             flow: "vault"
         )
 
-        let capturedData = mockTrackingEventsAPI.capturedAnalyticsEventData
+        let capturedData = logger.capturedAnalyticsEventData
 
         XCTAssertEqual(capturedData?.eventName, "paypal-payments:system-latency")
         XCTAssertEqual(capturedData?.startTime, 1_700_000_000_000)
@@ -203,7 +203,7 @@ class AnalyticsService_Tests: XCTestCase {
     func testSendEvent_withoutNewAnalyticsFields_sendsThemAsNil() async {
         await sut.performEventRequest("some-event", correlationID: "fake-correlation-id")
 
-        let capturedData = mockTrackingEventsAPI.capturedAnalyticsEventData
+        let capturedData = logger.capturedAnalyticsEventData
 
         XCTAssertNil(capturedData?.startTime)
         XCTAssertNil(capturedData?.endTime)

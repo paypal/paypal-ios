@@ -29,6 +29,9 @@ public enum NetworkingError {
         
         /// 7. Missing expected GraphQL response data key.
         case noGraphQLDataKey
+        
+        /// 8. Missing expected GraphQL response data key.
+        case loggerURLInvalid
     }
 
     public static let unknownError = CoreSDKError(
@@ -81,5 +84,11 @@ public enum NetworkingError {
         code: Code.noGraphQLDataKey.rawValue,
         domain: domain,
         errorDescription: "An error occured due to missing `data` key in GraphQL query response. Contact developer.paypal.com/support."
+    )
+    
+    public static let loggerURLInvalidError = CoreSDKError(
+        code: Code.loggerURLInvalid.rawValue,
+        domain: domain,
+        errorDescription: "TODO: determine if this is necessary since analytics is technically fire-and-forget"
     )
 }

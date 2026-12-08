@@ -58,6 +58,23 @@ public class NetworkingClient {
         
         return try await http.performRequest(httpRequest)
     }
+    
+    @_documentation(visibility: private)
+    public func fetch(request: RESTDataRequest) async throws -> HTTPResponse {
+        let url = try constructRESTURL(path: request.path, queryParameters: request.queryParameters)
+        
+        let base64EncodedCredentials = Data(coreConfig.clientID.appending(":").utf8).base64EncodedString()
+        var headers: [HTTPHeader: String] = [
+            .authorization: "Basic \(base64EncodedCredentials)"
+        ]
+        if request.method == .post {
+            headers[.contentType] = request.contentType.headerValue
+        }
+        
+        let httpRequest = HTTPRequest(headers: headers, method: request.method, url: url, body: request.body)
+        
+        return try await http.performRequest(httpRequest)
+    }
 
     /// This function executes a network request from a GraphQLRequest and returns HTTPResponse
     /// which contains status (Int type) and body (optional Data type)

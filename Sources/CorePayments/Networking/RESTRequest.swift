@@ -38,3 +38,27 @@ public struct RESTRequest {
         self.contentType = contentType
     }
 }
+
+@_documentation(visibility: private)
+public struct RESTDataRequest {
+    
+    var path: String
+    var method: HTTPMethod
+    var queryParameters: [String: String]?
+    var body: Data?
+    var contentType: ContentType
+    
+    public init(
+        path: String,
+        method: HTTPMethod,
+        queryParameters: [String: String]? = nil,
+        body: Data? = nil,
+        contentType: ContentType = .json
+    ) {
+        self.path = path
+        self.method = method
+        self.queryParameters = queryParameters
+        self.body = body
+        self.contentType = contentType
+    }
+}
