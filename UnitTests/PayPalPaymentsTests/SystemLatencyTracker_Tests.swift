@@ -7,23 +7,8 @@ class SystemLatencyTracker_Tests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Captures analytics events dispatched by the (fire-and-forget) `AnalyticsService`.
-    private final class CapturingTrackingEventsAPI: AnalyticsEventTracking {
-
-        var capturedEventData: AnalyticsEventData?
-        var sendCount = 0
-        var onSendEvent: (() -> Void)?
-
-        func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
-            sendCount += 1
-            capturedEventData = analyticsEventData
-            onSendEvent?()
-            return HTTPResponse(status: 200, body: nil)
-        }
-    }
-
     var config: CoreConfig!
-    private var capturingTrackingEventsAPI: CapturingTrackingEventsAPI!
+    var logger: MockLoggerAPI!
     var analyticsService: AnalyticsService!
     var sut: SystemLatencyTracker!
 
@@ -32,11 +17,11 @@ class SystemLatencyTracker_Tests: XCTestCase {
     override func setUp() {
         super.setUp()
         config = CoreConfig(clientID: "testClientID", environment: .sandbox, merchantID: "testMerchantID")
-        capturingTrackingEventsAPI = CapturingTrackingEventsAPI()
+        logger = MockLoggerAPI()
         analyticsService = AnalyticsService(
             coreConfig: config,
             orderID: "test-order-id",
-            trackingEventsAPI: capturingTrackingEventsAPI
+            logger: logger
         )
         sut = SystemLatencyTracker()
     }
@@ -46,13 +31,13 @@ class SystemLatencyTracker_Tests: XCTestCase {
     func testSend_withoutBegin_doesNotEmit() {
         sut.send(presentationType: .browser, using: analyticsService, checkoutAnalyticsData: nil)
 
-        XCTAssertEqual(capturingTrackingEventsAPI.sendCount, 0)
-        XCTAssertNil(capturingTrackingEventsAPI.capturedEventData)
+        XCTAssertEqual(logger.numTrackWithDataInvocations, 0)
+        XCTAssertNil(logger.capturedAnalyticsEventData)
     }
 
     func testSend_afterBegin_emitsEventWithParameters() async {
         let expectation = expectation(description: "system-latency event sent")
-        capturingTrackingEventsAPI.onSendEvent = { expectation.fulfill() }
+        logger.onTrackWithDataCalled = { expectation.fulfill() }
 
         sut.begin(flow: .checkout)
         // Use `.appSwitch` so the event dispatches via the background-protected (awaited, `.utility`) path.
@@ -62,7 +47,7 @@ class SystemLatencyTracker_Tests: XCTestCase {
 
         await fulfillment(of: [expectation], timeout: 10.0)
 
-        let captured = capturingTrackingEventsAPI.capturedEventData
+        let captured = logger.capturedAnalyticsEventData
         XCTAssertEqual(captured?.eventName, "paypal-payments:system-latency")
         XCTAssertEqual(captured?.presentationType, "app-switch")
         XCTAssertEqual(captured?.flow, "checkout")
@@ -77,7 +62,7 @@ class SystemLatencyTracker_Tests: XCTestCase {
 
     func testSend_calledTwiceAfterSingleBegin_emitsOnce() async {
         let expectation = expectation(description: "system-latency event sent once")
-        capturingTrackingEventsAPI.onSendEvent = { expectation.fulfill() }
+        logger.onTrackWithDataCalled = { expectation.fulfill() }
 
         sut.begin(flow: .vault)
         sut.send(presentationType: .appSwitch, using: analyticsService, checkoutAnalyticsData: nil)
@@ -86,9 +71,9 @@ class SystemLatencyTracker_Tests: XCTestCase {
 
         await fulfillment(of: [expectation], timeout: 10.0)
 
-        XCTAssertEqual(capturingTrackingEventsAPI.sendCount, 1)
-        XCTAssertEqual(capturingTrackingEventsAPI.capturedEventData?.presentationType, "app-switch")
-        XCTAssertEqual(capturingTrackingEventsAPI.capturedEventData?.flow, "vault")
+        XCTAssertEqual(logger.numTrackWithDataInvocations, 1)
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.presentationType, "app-switch")
+        XCTAssertEqual(logger.capturedAnalyticsEventData?.flow, "vault")
     }
 
     func testReset_afterBegin_preventsEmit() {
@@ -96,7 +81,7 @@ class SystemLatencyTracker_Tests: XCTestCase {
         sut.reset()
         sut.send(presentationType: .browser, using: analyticsService, checkoutAnalyticsData: nil)
 
-        XCTAssertEqual(capturingTrackingEventsAPI.sendCount, 0)
-        XCTAssertNil(capturingTrackingEventsAPI.capturedEventData)
+        XCTAssertEqual(logger.numTrackWithDataInvocations, 0)
+        XCTAssertNil(logger.capturedAnalyticsEventData)
     }
 }

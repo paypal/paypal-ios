@@ -113,6 +113,8 @@
 		BC171FB22A8D6FE500B26DCB /* CorePayments.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 80B9F85126B8750000D67843 /* CorePayments.framework */; };
 		BC18E697303F6E5F004A3910 /* PayPalRisk in Frameworks */ = {isa = PBXBuildFile; productRef = BC18E696303F6E5F004A3910 /* PayPalRisk */; };
 		BC7F8123275FC1350011EDC8 /* CardRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC7F8122275FC1350011EDC8 /* CardRequest.swift */; };
+		BC89867730C871AA0005EBDB /* MockLoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051E30C723660093D54F /* MockLoggerAPI.swift */; };
+		BC89867830C871B30005EBDB /* MockDateProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052E30C775DB0093D54F /* MockDateProvider.swift */; };
 		BC9C18D427D2775A0019B541 /* MockDeviceInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9C18D327D2775A0019B541 /* MockDeviceInspector.swift */; };
 		BC9C18D827D279C70019B541 /* MagnesSDKResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9C18D727D279C70019B541 /* MagnesSDKResult.swift */; };
 		BC9C18DA27D27CE40019B541 /* MockMagnesSDKResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9C18D927D27CE40019B541 /* MockMagnesSDKResult.swift */; };
@@ -143,14 +145,12 @@
 		BCFF051830BE27950093D54F /* HTTPLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051530BE27950093D54F /* HTTPLogger.swift */; };
 		BCFF051930BE27950093D54F /* LogLevel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051230BE27950093D54F /* LogLevel.swift */; };
 		BCFF051C30C7231E0093D54F /* LoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051B30C7231E0093D54F /* LoggerAPI.swift */; };
-		BCFF051F30C7236C0093D54F /* MockLoggerAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF051E30C723660093D54F /* MockLoggerAPI.swift */; };
 		BCFF052130C726060093D54F /* HTTPLogger_Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052030C726060093D54F /* HTTPLogger_Tests.swift */; };
 		BCFF052430C762D00093D54F /* CustomDump in Frameworks */ = {isa = PBXBuildFile; productRef = BCFF052330C762D00093D54F /* CustomDump */; };
 		BCFF052630C76D400093D54F /* DeviceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052530C76D3E0093D54F /* DeviceData.swift */; };
 		BCFF052830C76D840093D54F /* DeviceData_Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052730C76D840093D54F /* DeviceData_Tests.swift */; };
 		BCFF052B30C774400093D54F /* DateProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052A30C774400093D54F /* DateProvider.swift */; };
 		BCFF052D30C775390093D54F /* SystemDateProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052C30C775340093D54F /* SystemDateProvider.swift */; };
-		BCFF052F30C775E00093D54F /* MockDateProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFF052E30C775DB0093D54F /* MockDateProvider.swift */; };
 		BE29289FCC7B4A9AB4191AE5 /* PayPalPayments.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BCD5C48527E9200800B074D5 /* PayPalPayments.framework */; };
 		BE4F785327EB656400FF4C0E /* CoreEnvironment+PayPal.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784327EB629100FF4C0E /* CoreEnvironment+PayPal.swift */; };
 		BE4F785427EB656400FF4C0E /* PayPalClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4F784627EB629100FF4C0E /* PayPalClient.swift */; };
@@ -616,7 +616,6 @@
 		3BF06F422E16477D002CA7B4 /* CorePaymentTests */ = {
 			isa = PBXGroup;
 			children = (
-				BCFF051D30C7235C0093D54F /* Mocks */,
 				3B857B182E69FAB9006F3CBC /* AuthenticationSecureTokenServiceAPI_Tests.swift */,
 				BB86FB9532BC4C2B934D2D4D /* CoreConfig_Tests.swift */,
 				3B8F84852D93318D00A151AC /* UpdateClientConfigAP_Tests.swift */,
@@ -726,6 +725,8 @@
 				803C31B8270E4C560067D36E /* MockURLSession.swift */,
 				BCE8A7F427EA544000AC301B /* MockViewController.swift */,
 				BCE8A7F627EA54A000AC301B /* MockWebAuthenticationSession.swift */,
+				BCFF052E30C775DB0093D54F /* MockDateProvider.swift */,
+				BCFF051E30C723660093D54F /* MockLoggerAPI.swift */,
 			);
 			path = TestShared;
 			sourceTree = "<group>";
@@ -887,15 +888,6 @@
 				BCFF051330BE27950093D54F /* TransportData.swift */,
 			);
 			path = Logger;
-			sourceTree = "<group>";
-		};
-		BCFF051D30C7235C0093D54F /* Mocks */ = {
-			isa = PBXGroup;
-			children = (
-				BCFF052E30C775DB0093D54F /* MockDateProvider.swift */,
-				BCFF051E30C723660093D54F /* MockLoggerAPI.swift */,
-			);
-			path = Mocks;
 			sourceTree = "<group>";
 		};
 		BE4F784227EB627100FF4C0E /* PayPalPayments */ = {
@@ -1480,13 +1472,11 @@
 				808EEA81291321FE001B6765 /* AnalyticsEventData_Tests.swift in Sources */,
 				3B857B192E69FACA006F3CBC /* AuthenticationSecureTokenServiceAPI_Tests.swift in Sources */,
 				8036C1E5270F9BE700C0F091 /* Environment_Tests.swift in Sources */,
-				BCFF052F30C775E00093D54F /* MockDateProvider.swift in Sources */,
 				80B96AAE2A980F6B00C62916 /* MockTrackingEventsAPI.swift in Sources */,
 				80FC261D29847AC7008EC841 /* HTTP_Tests.swift in Sources */,
 				802EFBDB2A96B47A00AB709D /* TrackingEventsAPI_Tests.swift in Sources */,
 				BCFF052130C726060093D54F /* HTTPLogger_Tests.swift in Sources */,
 				BCFF052830C76D840093D54F /* DeviceData_Tests.swift in Sources */,
-				BCFF051F30C7236C0093D54F /* MockLoggerAPI.swift in Sources */,
 				802C4A762945676E00896A5D /* AnalyticsService_Tests.swift in Sources */,
 				3BF06F412E1633D7002CA7B4 /* UpdateClientConfigAP_Tests.swift in Sources */,
 				773C762F38154C4BB6DDD2DE /* CoreConfig_Tests.swift in Sources */,
@@ -1550,10 +1540,12 @@
 				CB4BE28C2851427600EA2DD1 /* MockViewController.swift in Sources */,
 				803C31B9270E4C560067D36E /* MockURLSession.swift in Sources */,
 				AA11223344556600AABB0008 /* MockCreateShopperSessionAPI.swift in Sources */,
+				BC89867830C871B30005EBDB /* MockDateProvider.swift in Sources */,
 				3BB1A3142E86F3FE000FB9D6 /* MockURLOpener.swift in Sources */,
 				CB4BE28B2851423900EA2DD1 /* MockWebAuthenticationSession.swift in Sources */,
 				CB4BE28A28512A9800EA2DD1 /* MockQuededURLSession.swift in Sources */,
 				3BF06F432E16480F002CA7B4 /* MockUpdateClientConfigAPI.swift in Sources */,
+				BC89867730C871AA0005EBDB /* MockLoggerAPI.swift in Sources */,
 				80E74400270E40F300BACECA /* FakeRequests.swift in Sources */,
 				3B95C9852E6BA139004C6F65 /* MockAuthenticationSecureTokenServiceAPI.swift in Sources */,
 				E64763712899B60C00074113 /* MockNetworkingClient.swift in Sources */,

@@ -3,22 +3,10 @@ import XCTest
 @testable import PayPalPayments
 @testable import TestShared
 
+
 class CreateShopperSessionAPI_Tests: XCTestCase {
 
     // MARK: - Helpers
-
-    /// Captures the analytics events dispatched by the (fire-and-forget) `AnalyticsService`.
-    private class CapturingTrackingEventsAPI: AnalyticsEventTracking {
-
-        var capturedEventData: AnalyticsEventData?
-        var onSendEvent: (() -> Void)?
-
-        func sendEvent(with analyticsEventData: AnalyticsEventData) async throws -> HTTPResponse {
-            capturedEventData = analyticsEventData
-            onSendEvent?()
-            return HTTPResponse(status: 200, body: nil)
-        }
-    }
 
     private let createShopperSessionSuccessGraphQLBody = """
         {
@@ -46,7 +34,7 @@ class CreateShopperSessionAPI_Tests: XCTestCase {
     var config: CoreConfig!
     var mockNetworkingClient: MockNetworkingClient!
     var mockAuthAPI: MockAuthenticationSecureTokenServiceAPI!
-    private var capturingTrackingEventsAPI: CapturingTrackingEventsAPI!
+    var logger: MockLoggerAPI!
     var sut: CreateShopperSessionAPI!
 
     let fakeURLConfig = PayPalURLConfig(
@@ -62,12 +50,12 @@ class CreateShopperSessionAPI_Tests: XCTestCase {
         config = CoreConfig(clientID: "testClientID", environment: .sandbox, merchantID: "testMerchantID")
         mockNetworkingClient = MockNetworkingClient(http: MockHTTP(coreConfig: config))
         mockAuthAPI = MockAuthenticationSecureTokenServiceAPI(coreConfig: config)
-        capturingTrackingEventsAPI = CapturingTrackingEventsAPI()
+        logger = MockLoggerAPI()
 
         let analyticsService = AnalyticsService(
             coreConfig: config,
             orderID: "unused-for-latency",
-            trackingEventsAPI: capturingTrackingEventsAPI
+            logger: logger
         )
 
         sut = CreateShopperSessionAPI(
@@ -81,6 +69,7 @@ class CreateShopperSessionAPI_Tests: XCTestCase {
     // MARK: - api-request-latency
 
     func testCreateShopperSession_whenResponseHasTiming_firesAPIRequestLatencyEvent() async throws {
+        logger.stubHTTPResponse = HTTPResponse(status: 200, body: nil)
         // The api-request-latency event is dispatched via a fire-and-forget `Task(priority: .background)`
         // in `AnalyticsService.sendEvent`. `.background` QoS is deferred indefinitely on loaded CI runners,
         // so its delivery can't be observed deterministically within any timeout. Parameter forwarding and
@@ -95,7 +84,7 @@ class CreateShopperSessionAPI_Tests: XCTestCase {
         )
 
         let expectation = expectation(description: "api-request-latency event sent")
-        capturingTrackingEventsAPI.onSendEvent = { expectation.fulfill() }
+        logger.onTrackWithDataCalled = { expectation.fulfill() }
 
         _ = try await sut.createShopperSessionWithAppSwitchEligibility(
             tokenType: .orderID,
@@ -106,7 +95,7 @@ class CreateShopperSessionAPI_Tests: XCTestCase {
 
         await fulfillment(of: [expectation], timeout: 10.0)
 
-        let captured = capturingTrackingEventsAPI.capturedEventData
+        let captured = logger.capturedAnalyticsEventData
         XCTAssertEqual(captured?.eventName, "paypal-payments:api-request-latency")
         XCTAssertEqual(captured?.startTime, 1_700_000_000_000)
         XCTAssertEqual(captured?.endTime, 1_700_000_000_250)
