@@ -16,7 +16,7 @@ public class PayPalDataCollector {
     // MARK: - Initializers
 
     /// Construct an instance to collect device data to send to your server.
-    /// - Parameter environment: enviroment for the data collector
+    /// - Parameter environment: environment for the data collector
     public convenience init(config: CoreConfig) {
         self.init(config: config, magnesSDK: MagnesSDK.shared(), deviceInspector: DeviceInspector())
     }
